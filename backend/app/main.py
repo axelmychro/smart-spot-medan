@@ -24,15 +24,13 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
-try:  # Dijalankan sebagai bagian paket backend.app (uvicorn app.main:app)
-    from .fuzzy_engine import evaluate_destination
-    from .haversine import DEFAULT_ORIGIN, calculate_haversine
-    from .route_optimizer import is_open_at, optimize_route, parse_time_to_minutes
-except ImportError:  # Dijalankan langsung dari dalam folder app/
-    from fuzzy_engine import evaluate_destination
-    from haversine import DEFAULT_ORIGIN, calculate_haversine
-    from route_optimizer import is_open_at, optimize_route, parse_time_to_minutes
-
+from app.fuzzy_engine import evaluate_destination
+from app.haversine import DEFAULT_ORIGIN, calculate_haversine
+from app.route_optimizer import (
+    is_open_at,
+    optimize_route,
+    parse_time_to_minutes,
+)
 
 app = FastAPI(
     title="Smart-Spot Medan API",
@@ -123,9 +121,7 @@ class RecommendRequest(BaseModel):
 # memori; cache diperbarui otomatis jika file CSV berubah (mtime
 # berbeda), jadi tim data bisa mengganti dataset tanpa restart server.
 # ----------------------------------------------------------------------
-CSV_PATH = (
-    Path(__file__).resolve().parent / "../data/destinasi_medan.csv"
-).resolve()
+CSV_PATH = (Path(__file__).resolve().parent / "../data/destinasi_medan.csv").resolve()
 
 _dataset_cache: dict = {"mtime": None, "destinations": []}
 
